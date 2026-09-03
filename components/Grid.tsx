@@ -5,8 +5,9 @@
 
 import React, { useMemo, useCallback, useState, useRef } from 'react';
 import ReactDOM from 'react-dom';
-import { DataGrid } from 'react-data-grid';
+import { DataGrid, textEditor } from 'react-data-grid';
 import type { 
+  CellCopyArgs,
   Column as RDGColumn,
   RenderHeaderCellProps,
   RenderCellProps,
@@ -33,6 +34,19 @@ interface CellContextMenuState {
   y: number;
   rowId: string;
   columnId: string;
+}
+
+function getHttpUrl(value: GridRow[string]): string | null {
+  if (typeof value !== 'string') return null;
+
+  const candidate = value.trim();
+
+  try {
+    const url = new URL(candidate);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? candidate : null;
+  } catch {
+    return null;
+  }
 }
 
 // Custom header cell with context menu and double-click for AI columns
@@ -194,6 +208,7 @@ function Cell({
   const textRef = useRef<HTMLSpanElement>(null);
   
   const cellValue = row[column.key];
+  const cellUrl = getHttpUrl(cellValue);
   
   
   const handleMouseEnter = useCallback(() => {
@@ -274,7 +289,22 @@ function Cell({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        <span ref={textRef} className="truncate flex-1 pl-2">{cellValue}</span>
+        <span ref={textRef} className="truncate flex-1 pl-2">
+          {cellUrl ? (
+            <a
+              href={cellUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 dark:text-blue-400 hover:underline"
+              onClick={(event) => event.stopPropagation()}
+              onDoubleClick={(event) => event.stopPropagation()}
+            >
+              {cellValue}
+            </a>
+          ) : (
+            cellValue
+          )}
+        </span>
         
         {/* Status indicators */}
         {cellMeta?.state === 'queued' && (
@@ -386,6 +416,7 @@ export default function Grid() {
       name: col.name,
       resizable: true,
       editable: col.kind !== 'ai', // AI columns should not be directly editable
+      renderEditCell: col.kind !== 'ai' ? textEditor : undefined,
       width: 200,
       minWidth: 100,
       maxWidth: 500,
@@ -443,6 +474,14 @@ export default function Grid() {
       }
     });
   }, [store, rows]);
+
+  const handleCellCopy = useCallback((
+    { row, column }: CellCopyArgs<GridRow>,
+    event: React.ClipboardEvent<HTMLDivElement>,
+  ) => {
+    event.clipboardData.setData('text/plain', String(row[column.key] ?? ''));
+    event.preventDefault();
+  }, []);
   
   // Context menu actions
   const handleContextMenuAction = useCallback((action: string) => {
@@ -578,6 +617,7 @@ export default function Grid() {
           columns={columns}
           rows={rows}
           onRowsChange={handleRowsChange}
+          onCellCopy={handleCellCopy}
           className="rdg-light"
           style={{ height: '100%', width: '100%' }}
           rowHeight={35}
