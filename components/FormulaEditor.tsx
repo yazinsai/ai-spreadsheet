@@ -236,7 +236,7 @@ export default function FormulaEditor() {
             </p>
             <p className="text-sm text-blue-800 dark:text-blue-300 mt-1">
               <strong>Options:</strong> You can override settings in the formula:
-              {` =AI("...", {"temperature": 0.5, "maxTokens": 1000, "model": "openai/gpt-4"})`}
+              {` =AI("...", {"temperature": 0.5, "maxTokens": 1000, "model": "openai/gpt-6.1-terra"})`}
             </p>
           </div>
         </div>

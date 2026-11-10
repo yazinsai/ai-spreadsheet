@@ -79,13 +79,13 @@ export interface CachedModelList {
 
 // Fallback model options (used when API fetch fails)
 export const FALLBACK_MODEL_OPTIONS: ModelOption[] = [
-  { id: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4' },
+  { id: 'anthropic/claude-sonnet-5.5', label: 'Claude Sonnet 5.5' },
   { id: 'google/gemini-2.5-pro', label: 'Gemini 2.5 Pro' },
   { id: 'openai/gpt-4.1', label: 'GPT-4.1 (OpenAI)' },
   { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
-  { id: 'deepseek/deepseek-r1-distill-llama-70b', label: 'DeepSeek: R1 Distill Llama 70B' },
+  { id: 'deepseek/deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash' },
   { id: 'mistral/mistral-large-latest', label: 'Mistral Large' },
-  { id: 'qwen/qwen-turbo', label: 'Qwen-Turbo' },
+  { id: 'qwen/qwen3.7-flash', label: 'Qwen3.7 Flash' },
 ];
 
 // Formula parsing result
